@@ -49,6 +49,9 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-areas:
+        "game punish"
+        "history history";
       gap: 28px;
       padding: clamp(16px, 4vw, 28px);
       border-radius: 26px;
@@ -58,7 +61,9 @@
       backdrop-filter: blur(18px);
     }
 
-    .game-panel, .side-panel { min-width: 0; }
+    .game-panel { grid-area: game; min-width: 0; }
+    .punish-panel { grid-area: punish; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .history-panel { grid-area: history; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 
     .header { text-align: center; margin-bottom: 16px; }
 
@@ -332,6 +337,74 @@
 
     .result strong { color: #ff72d2; font-size: 1.15em; }
 
+    /* BÜNTETÉS SZEKCIÓ */
+    .punish-card {
+      padding: 20px;
+      border: 1px solid rgba(255, 55, 193, .25);
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255, 0, 170, .07), rgba(10, 4, 9, .92));
+      box-shadow: 0 15px 40px rgba(0, 0, 0, .45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .punish-card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ff72d2;
+      text-align: center;
+      text-shadow: 0 0 14px rgba(255, 0, 170, .25);
+    }
+
+    .punish-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .82rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .punish-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .punish-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .punish-field label {
+      font-size: .74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding-left: 4px;
+    }
+
+    .punish-result {
+      min-height: 60px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 65, 200, .2);
+      background: rgba(255, 0, 170, .055);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .punish-result strong {
+      color: #ff72d2;
+      font-size: 1.35rem;
+      font-weight: 950;
+    }
+
     /* MODAL */
     .modal-overlay {
       position: fixed;
@@ -362,10 +435,10 @@
 
     .modal-card h3 { margin: 0 0 10px; font-size: clamp(1.3rem, 4vw, 1.6rem); color: #ff72d2; }
     .modal-card p { font-size: clamp(0.85rem, 3vw, 0.95rem); color: var(--muted); margin-bottom: 24px; }
-    
-    .modal-actions { 
-      display: flex; 
-      gap: 12px; 
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
     }
 
     .modal-btn {
@@ -381,12 +454,10 @@
     .modal-btn.risk { background: linear-gradient(135deg, #ff0055, #990000); color: white; }
     .modal-btn.safe { background: rgba(255, 255, 255, .15); color: white; }
 
-    /* SIDE PANEL */
-    .side-panel { display: flex; flex-direction: column; gap: 12px; }
-
+    /* ELŐZMÉNYEK */
     .log {
-      min-height: 250px;
-      max-height: 560px;
+      min-height: 220px;
+      max-height: 460px;
       overflow: auto;
       padding: 16px;
       border: 1px solid rgba(255,55,193,.18);
@@ -427,6 +498,7 @@
 
     .entry-result { display: block; color: white; font-size: .92rem; font-weight: 750; }
     .entry-result.session-end { color: #ff72d2; font-size: 1.05rem; text-shadow: 0 0 8px rgba(255, 0, 170, 0.4); }
+    .entry-result.punishment { color: #ff9de0; }
     .entry-meta { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; }
     .empty { padding: 30px 10px; color: var(--muted); text-align: center; font-size: .9rem; }
 
@@ -460,6 +532,10 @@
     @media (max-width: 950px) {
       .app {
         grid-template-columns: 1fr;
+        grid-template-areas:
+          "game"
+          "punish"
+          "history";
       }
       .log {
         min-height: 200px;
@@ -529,7 +605,33 @@
 
     </section>
 
-    <aside class="side-panel">
+    <aside class="punish-panel">
+      <section class="punish-card">
+        <h2>Ha jónak látod büntess meg!</h2>
+        <p>Szabj meg egy alsó és felső határt, aztán engedd, hogy a sors (és te) eldöntse, mennyit kapok.</p>
+
+        <div class="punish-inputs">
+          <div class="punish-field">
+            <label for="punishMin">Minimum</label>
+            <input id="punishMin" class="player-input spin-input" type="number" value="0" min="0" placeholder="0">
+          </div>
+          <div class="punish-field">
+            <label for="punishMax">Maximum</label>
+            <input id="punishMax" class="player-input spin-input" type="number" min="0" placeholder="50">
+          </div>
+        </div>
+
+        <button id="generatePunish" class="spin-btn" type="button">
+          BÜNTETÉS GENERÁLÁSA
+        </button>
+
+        <div id="punishResult" class="punish-result" aria-live="polite">
+          Még nincs kisorsolt büntetés.
+        </div>
+      </section>
+    </aside>
+
+    <section class="history-panel">
       <section class="log">
         <div class="log-header">
           <h2>Elmentett pörgetések</h2>
@@ -542,7 +644,7 @@
         <button id="clear" class="secondary-btn" type="button">Előzmények törlése</button>
         <button id="export" class="secondary-btn" type="button">Exportálás</button>
       </div>
-    </aside>
+    </section>
 
   </main>
 
@@ -582,25 +684,25 @@
 
     /* NYEREMÉNYEK ÉS SÚLYOZÁS */
     const slices = [
-      "500 Ft",                  
-      "1000 Ft",                 
-      "2000 Ft",                 
-      "3000 Ft",                 
-      "5000 Ft",                 
-      "🎁 +1 PÖRGETÉS",          
-      "🔥 DUPLÁZÁS",             
-      "💀 MINDENT VAGY SEMMIT"   
+      "500 Ft",
+      "1000 Ft",
+      "2000 Ft",
+      "3000 Ft",
+      "5000 Ft",
+      "🎁 +1 PÖRGETÉS",
+      "🔥 DUPLÁZÁS",
+      "💀 MINDENT VAGY SEMMIT"
     ];
 
     const baseWeights = [
-      32,   // 500 Ft - Lecsökkentve az 500 Ft esélye (32% esély)
-      5,    // 1000 Ft - Megtartva (5% esély)
-      2,    // 2000 Ft - Egyszer-egyszer (2% esély)
-      0,    // 3000 Ft - Esélytelen (0% esély)
-      0,    // 5000 Ft - Esélytelen (0% esély)
-      41,   // 🎁 +1 PÖRGETÉS - Átvette a vezetést, leggyakoribb mező! (41% esély)
-      0,    // 🔥 DUPLÁZÁS - Teljesen nullázva (0% esély)
-      20    // 💀 MINDENT VAGY SEMMIT - (20% esély)
+      52,   // 500 Ft - Megemelve (52%)
+      5,    // 1000 Ft (5%)
+      2,    // 2000 Ft (2%)
+      0,    // 3000 Ft (0%)
+      0,    // 5000 Ft (0%)
+      21,   // 🎁 +1 PÖRGETÉS - Visszavéve (21%)
+      0,    // 🔥 DUPLÁZÁS (0%)
+      20    // 💀 MINDENT VAGY SEMMIT (20%)
     ];
 
     const colors = ["#ff65ca", "#e900a5", "#ff72d1", "#d9009c", "#ff55c3", "#e500a3", "#ff68cc", "#d8009b"];
@@ -619,8 +721,14 @@
     const setSpinsBtn = document.getElementById("setSpinsBtn");
     const spinBtn = document.getElementById("spin");
     const clearBtn = document.getElementById("clear");
+    const exportBtn = document.getElementById("export");
     const sessionTotalEl = document.getElementById("sessionTotal");
     const spinCountEl = document.getElementById("spinCount");
+
+    const punishMinEl = document.getElementById("punishMin");
+    const punishMaxEl = document.getElementById("punishMax");
+    const generatePunishBtn = document.getElementById("generatePunish");
+    const punishResultEl = document.getElementById("punishResult");
 
     const gambleModal = document.getElementById("gambleModal");
     const gambleAmountEl = document.getElementById("gambleAmount");
@@ -704,7 +812,7 @@
         const item = document.createElement("div");
         item.className = "entry";
         const result = document.createElement("span");
-        result.className = `entry-result ${entry.isSessionEnd ? 'session-end' : ''}`;
+        result.className = `entry-result ${entry.isSessionEnd ? 'session-end' : ''} ${entry.isPunishment ? 'punishment' : ''}`.trim();
         result.textContent = entry.player ? `${entry.player}: ${entry.result}` : entry.result;
 
         const meta = document.createElement("span");
@@ -799,6 +907,17 @@
       await renderEntries();
     }
 
+    async function savePunishment(punishValue) {
+      await addDoc(entriesCollection, {
+        player: playerNameEl.value.trim(),
+        result: `Büntetés: ${punishValue}`,
+        isPunishment: true,
+        time: new Date().toLocaleString("hu-HU"),
+        createdAt: Date.now()
+      });
+      await renderEntries();
+    }
+
     async function saveSessionEndLog() {
       await addDoc(entriesCollection, {
         player: playerNameEl.value.trim(),
@@ -843,6 +962,26 @@
         updateUI();
       }
     }
+
+    /* BÜNTETÉS GENERÁTOR */
+    generatePunishBtn.addEventListener("click", async () => {
+      const min = parseInt(punishMinEl.value, 10);
+      const max = parseInt(punishMaxEl.value, 10);
+
+      if (isNaN(min) || isNaN(max)) {
+        punishResultEl.innerHTML = "Add meg a minimum és maximum értéket!";
+        return;
+      }
+
+      if (max < min) {
+        punishResultEl.innerHTML = "A maximum nem lehet kisebb a minimumnál!";
+        return;
+      }
+
+      const generated = Math.floor(Math.random() * (max - min + 1)) + min;
+      punishResultEl.innerHTML = `Büntetés: <strong>${generated}</strong>`;
+      await savePunishment(generated);
+    });
 
     /* MODAL DÖNTÉSEK KEZELÉSE */
     btnRisk.addEventListener("click", () => {
@@ -930,6 +1069,21 @@
       sessionTotal = 0;
       remainingSpins = 0;
       updateUI();
+    });
+
+    exportBtn.addEventListener("click", async () => {
+      const entries = await getEntries();
+      if (!entries || !entries.length) {
+        alert("Nincs exportálható előzmény.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "szerencsekerek-elozmenyek.json";
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     buildWheel();
